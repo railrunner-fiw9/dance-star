@@ -660,13 +660,13 @@ const MOVES = {
     name: 'הטיה שמאלה', hint: 'הטה את כל הגוף לשמאל', beats: 2,
     pose: pose({ head: [0.75, 2.1], neck: [0.6, 1.6], lsh: [1.1, 1.5], rsh: [0.1, 1.5],
                  lelb: [1.55, 0.85], relb: [0.55, 0.85], lwr: [1.7, 0.1], rwr: [0.7, 0.1] }),
-    score: f => rampUp(f.lean, 0.3, 0.3)
+    score: f => rampUp(f.lean, 0.32, 0.32)
   },
   lean_right: {
     name: 'הטיה ימינה', hint: 'הטה את כל הגוף לימין', beats: 2,
     pose: pose({ head: [-0.75, 2.1], neck: [-0.6, 1.6], lsh: [-0.1, 1.5], rsh: [-1.1, 1.5],
                  lelb: [-0.55, 0.85], relb: [-1.55, 0.85], lwr: [-0.7, 0.1], rwr: [-1.7, 0.1] }),
-    score: f => rampUp(-f.lean, 0.3, 0.3)
+    score: f => rampUp(-f.lean, 0.32, 0.32)
   },
   clap: {
     name: 'מחיאות כפיים', hint: 'הצמד את הידיים זו לזו מול החזה', beats: 2,
@@ -705,8 +705,8 @@ function featuresFromLandmarks(lm, cal, aspect = 4 / 3) {
   };
   const kneeAngle = avg(ang(lhip, lknee, lank), ang(rhip, rknee, rank));
   const squat = ankleVis > 0.3
-    ? avg(rampDown(legRatio, 1.3, 0.55), rampDown(kneeAngle, 130, 50))
-    : rampDown(kneeAngle, 130, 50);
+    ? avg(rampDown(legRatio, 1.15, 0.45), rampDown(kneeAngle, 115, 40))
+    : rampDown(kneeAngle, 118, 45);
   return { lw, rw, lelb, relb, lhip: loc(lhip), rhip: loc(rhip), hipY, lean, squat, legRatio, kneeAngle, vis, S };
 }
 
