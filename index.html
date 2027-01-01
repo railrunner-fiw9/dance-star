@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1c">
+<title>כוכב הדאנס — רוקדים מול המצלמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e1c; --bg2:#121a33; --pink:#ff3ea5; --cyan:#25e5ff; --lime:#b6ff3d;
+    --purple:#8b5cff; --gold:#ffd23f; --red:#ff4d6d; --ink:#eaf0ff; --dim:#8b98c0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden;}
+  body{overscroll-behavior:none;}
+  #app{position:fixed;inset:0;overflow:hidden;}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;}
+  .screen.on{display:flex;}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    padding:.85rem 1.5rem;border-radius:999px;font-weight:700;font-size:1.05rem;
+    background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;
+    box-shadow:0 8px 30px rgba(255,62,165,.35);transition:transform .12s ease, filter .12s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn.ghost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.16);}
+  .btn.small{padding:.55rem 1rem;font-size:.9rem;}
+  /* ---------- HOME ---------- */
+  #scr-home{align-items:center;justify-content:center;padding:1.2rem;
+    background:
+      radial-gradient(900px 600px at 15% -10%, rgba(139,92,255,.35), transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, rgba(37,229,255,.22), transparent 55%),
+      radial-gradient(700px 500px at 50% 120%, rgba(255,62,165,.28), transparent 60%),
+      var(--bg);overflow:auto;}
+  .home-wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:1.1rem;align-items:center;}
+  .logo-big{font-size:clamp(2.2rem,8vw,4rem);font-weight:900;line-height:1;
+    background:linear-gradient(100deg,#fff,var(--cyan) 35%,var(--pink) 70%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-align:center;letter-spacing:-.02em;}
+  .logo-sub{text-align:center;color:var(--dim);font-size:clamp(.9rem,2.6vw,1.1rem);margin-top:.45rem;}
+  .home-card{width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+    border-radius:26px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem;backdrop-filter:blur(8px);}
+  .lead{margin:0;color:#c8d3f2;font-size:1rem;line-height:1.55;}
+  .demo-row{display:flex;gap:.6rem;flex-wrap:wrap;}
+  .demo-btn{flex:1 1 30%;min-width:130px;padding:.8rem .6rem;border-radius:18px;
+    background:rgba(37,229,255,.08);border:1px solid rgba(37,229,255,.25);color:var(--ink);
+    display:flex;flex-direction:column;gap:.2rem;align-items:center;font-weight:700;font-size:.95rem;}
+  .demo-btn span{font-weight:400;font-size:.78rem;color:var(--dim);}
+  .demo-btn:active{background:rgba(37,229,255,.18);}
+  .home-note{color:var(--dim);font-size:.85rem;line-height:1.5;}
+  .home-foot{color:var(--dim);font-size:.82rem;text-align:center;min-height:1.2em;}
+  /* ---------- ANALYSIS ---------- */
+  #scr-analysis{align-items:center;justify-content:center;gap:1.4rem;padding:1.5rem;
+    background:radial-gradient(800px 600px at 50% 0%, rgba(139,92,255,.3), transparent 60%), var(--bg);}
+  .ring{position:relative;width:min(58vw,240px);aspect-ratio:1;border-radius:50%;
+    background:conic-gradient(var(--cyan) var(--p,0%), rgba(255,255,255,.07) 0);display:grid;place-items:center;}
+  .ring::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#0c1224;}
+  .ring-in{position:relative;z-index:1;text-align:center;}
+  .ring-num{font-size:2rem;font-weight:900;}
+  .ring-lbl{color:var(--dim);font-size:.8rem;}
+  .an-stage{font-size:1.15rem;font-weight:700;text-align:center;}
+  .an-sub{color:var(--dim);font-size:.9rem;text-align:center;min-height:1.3em;}
+  .eq{display:flex;gap:5px;align-items:flex-end;height:44px;}
+  .eq i{width:7px;background:linear-gradient(var(--cyan),var(--pink));border-radius:4px;
+    animation:bounce 1s infinite ease-in-out;display:block;}
+  @keyframes bounce{0%,100%{height:12%}50%{height:100%}}
+  /* ---------- DANCE ---------- */
+  #scr-dance{background:#000;overflow:hidden;}
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
+  #overlay{position:absolute;inset:0;width:100%;height:100%;}
+  .hud{position:absolute;inset:0;pointer-events:none;}
+  .hud-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:flex-start;padding:.7rem .9rem;gap:.6rem;}
+  .score-box{background:rgba(6,10,24,.55);border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;padding:.4rem .8rem;backdrop-filter:blur(6px);min-width:110px;}
+  .score{font-size:1.9rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 18px rgba(37,229,255,.6);}
+  .combo{font-size:.8rem;color:var(--gold);font-weight:700;height:1.1em;}
+  .top-right{display:flex;gap:.5rem;pointer-events:auto;}
+  .icon-btn{width:46px;height:46px;border-radius:50%;background:rgba(6,10,24,.6);
+    border:1px solid rgba(255,255,255,.16);font-size:1.25rem;display:grid;place-items:center;backdrop-filter:blur(6px);}
+  .ref-card{position:absolute;top:5.2rem;right:.8rem;width:min(34vw,190px);
+    background:rgba(6,10,24,.5);border:1px solid rgba(255,255,255,.12);border-radius:20px;
+    padding:.5rem .4rem .6rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;
+    backdrop-filter:blur(6px);}
+  .ref-card canvas{width:100%;height:auto;max-height:38vh;}
+  .move-name{font-weight:900;font-size:clamp(.95rem,3.2vw,1.15rem);text-align:center;line-height:1.15;}
+  .next-row{display:flex;align-items:center;gap:.3rem;color:var(--dim);font-size:.75rem;margin-top:.15rem;}
+  .next-row canvas{height:52px;width:auto;opacity:.75;}
+  .timing{position:absolute;left:6%;right:6%;bottom:2.4rem;height:10px;border-radius:99px;
+    background:rgba(255,255,255,.14);overflow:hidden;}
+  .timing-fill{height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,var(--cyan),var(--lime));box-shadow:0 0 16px rgba(37,229,255,.7);}
+  .feedback{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(1.6rem,7vw,3rem);
+    font-weight:900;opacity:0;transition:opacity .12s;text-shadow:0 6px 30px rgba(0,0,0,.6);}
+  .feedback.show{opacity:1;}
+  .feedback.perfect{color:var(--lime);}
+  .feedback.good{color:var(--cyan);}
+  .feedback.ok{color:var(--gold);}
+  .feedback.miss{color:var(--red);}
+  .countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(4rem,22vw,10rem);
+    font-weight:900;color:#fff;text-shadow:0 0 40px rgba(37,229,255,.8);opacity:0;pointer-events:none;}
+  .countdown.show{opacity:1;}
+  .hint{position:absolute;left:0;right:0;bottom:4.2rem;text-align:center;color:#dfe7ff;
+    font-size:.95rem;font-weight:700;text-shadow:0 2px 12px #000;padding:0 1rem;}
+  .match-ring{position:absolute;left:50%;bottom:5.6rem;transform:translateX(-50%);
+    width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:900;
+    background:rgba(6,10,24,.55);border:2px solid rgba(255,255,255,.2);}
+  /* ---------- SUMMARY ---------- */
+  #scr-summary{align-items:center;justify-content:center;padding:1.5rem;overflow:auto;
+    background:radial-gradient(800px 600px at 50% 0%, rgba(255,62,165,.3), transparent 60%), var(--bg);}
+  .sum-card{width:100%;max-width:560px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    border-radius:28px;padding:1.6rem;display:flex;flex-direction:column;gap:1rem;align-items:center;}
+  .sum-title{font-size:1.6rem;font-weight:900;}
+  .stars{font-size:2.6rem;letter-spacing:.1em;filter:drop-shadow(0 0 18px rgba(255,210,63,.6));}
+  .sum-score{font-size:3.2rem;font-weight:900;color:var(--cyan);line-height:1;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;width:100%;}
+  .stat{background:rgba(255,255,255,.05);border-radius:16px;padding:.7rem;text-align:center;}
+  .stat b{display:block;font-size:1.25rem;}
+  .stat span{color:var(--dim);font-size:.78rem;}
+  .sum-row{display:flex;gap:.6rem;width:100%;}
+  .sum-row .btn{flex:1;}
+  /* ---------- OVERLAYS ---------- */
+  .overlay-msg{position:absolute;inset:0;display:none;place-items:center;background:rgba(4,7,16,.82);
+    z-index:20;padding:1.5rem;text-align:center;}
+  .overlay-msg.on{display:grid;}
+  .overlay-msg .box{max-width:460px;display:flex;flex-direction:column;gap:.9rem;align-items:center;}
+  .overlay-msg h2{margin:0;font-size:1.4rem;}
+  .overlay-msg p{margin:0;color:#c3cdec;line-height:1.5;font-size:.95rem;}
+  #toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(20px);
+    background:rgba(10,16,34,.92);border:1px solid rgba(255,255,255,.14);padding:.6rem 1rem;
+    border-radius:14px;font-size:.9rem;opacity:0;transition:.2s;z-index:50;pointer-events:none;max-width:90vw;}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  @media (max-width:520px){
+    .ref-card{top:4.6rem;width:38vw;}
+    .score{font-size:1.5rem;}
+    .icon-btn{width:40px;height:40px;font-size:1.05rem;}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .ref-card{width:130px;top:3.6rem;}
+    .timing{bottom:1.1rem;}
+    .hint{bottom:2.4rem;font-size:.8rem;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section class="screen on" id="scr-home">
+    <div class="home-wrap">
+      <div>
+        <div class="logo-big">כוכב הדאנס</div>
+        <div class="logo-sub">המצלמה רואה אותך · התנועות על המסך · הניקוד שלך עולה</div>
+      </div>
+      <div class="home-card">
+        <p class="lead">בחר שיר מהמכשיר (MP3 / M4A / WAV) או התחל עם שיר לדוגמה. המשחק מנתח את השיר, מוצא את הקצב ובונה ממנו מפת תנועות — ואז רוקדים איתו.</p>
+        <label class="btn" for="file-input">🎵 בחר שיר מהמכשיר</label>
+        <input id="file-input" type="file" accept="audio/*" hidden>
+        <div class="demo-row" id="demo-row"></div>
+        <div class="home-note">
+          טיפ: כוון את המצלמה כך שכל הגוף ייכנס לפריים, מרחק 2–3 מטר, ותן חדר מואר.<br>
+          אפשר לשחק בטלפון (כרום) ובמחשב. שום דבר לא נשלח לשום מקום — הכול רץ במכשיר שלך.
+        </div>
+      </div>
+      <div class="home-foot" id="home-status"></div>
+    </div>
+  </section>
+
+  <!-- ================= ANALYSIS ================= -->
+  <section class="screen" id="scr-analysis">
+    <div class="ring" id="ring" style="--p:0%">
+      <div class="ring-in">
+        <div class="ring-num" id="an-pct">0%</div>
+        <div class="ring-lbl">מנתח</div>
+      </div>
+    </div>
+    <div class="an-stage" id="an-stage">פותח את השיר…</div>
+    <div class="an-sub" id="an-sub"></div>
+    <div class="eq" id="an-eq"></div>
+    <button class="btn ghost small" id="an-cancel">ביטול</button>
+  </section>
+
+  <!-- ================= DANCE ================= -->
+  <section class="screen" id="scr-dance">
+    <video id="cam" playsinline muted autoplay></video>
+    <canvas id="overlay"></canvas>
+    <div class="hud">
+      <div class="hud-top">
+        <div class="score-box">
+          <div class="score" id="score">0</div>
+          <div class="combo" id="combo"></div>
+        </div>
+        <div class="top-right">
+          <button class="icon-btn" id="btn-pause" title="הפסקה">⏸</button>
+          <button class="icon-btn" id="btn-end" title="סיום">🏁</button>
+        </div>
+      </div>
+      <div class="ref-card">
+        <canvas id="ref" width="260" height="360"></canvas>
+        <div class="move-name" id="move-name">התכונן…</div>
+        <div class="next-row">
+          <canvas id="ref-next" width="90" height="120"></canvas>
+          <span id="next-name"></span>
+        </div>
+      </div>
+      <div class="match-ring" id="match-ring">0%</div>
+      <div class="timing"><div class="timing-fill" id="timing-fill"></div></div>
+      <div class="hint" id="hint"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+    <div class="overlay-msg" id="ov-camera">
+      <div class="box">
+        <h2>אין גישה למצלמה</h2>
+        <p id="ov-camera-text">כדי לשחק צריך לאשר למצלמה. לחץ על הכפתור ונסה שוב, או בדוק שהדפדפן מורשה להשתמש במצלמה.</p>
+        <button class="btn" id="btn-camera-retry">נסה שוב</button>
+        <button class="btn ghost small" id="btn-camera-skip">המשך בלי מצלמה (מצב בדיקה)</button>
+      </div>
+    </div>
+    <div class="overlay-msg" id="ov-pause">
+      <div class="box">
+        <h2>הפסקה</h2>
+        <p>השיר והניקוד מחכים לך.</p>
+        <button class="btn" id="btn-resume">המשך לרקוד</button>
+        <button class="btn ghost small" id="btn-end2">סיים את המשחק</button>
+      </div>
+    </div>
+    <div class="overlay-msg" id="ov-end">
+      <div class="box">
+        <h2>השיר נגמר — תמשיך?</h2>
+        <p>אפשר להמשיך לרקוד בלי סוף עם מפת תנועות חדשה, או לעצור ולקבל סיכום.</p>
+        <button class="btn" id="btn-endless">המשך לנצח ♾️</button>
+        <button class="btn ghost" id="btn-summary">סיכום וסיום</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SUMMARY ================= -->
+  <section class="screen" id="scr-summary">
+    <div class="sum-card">
+      <div class="sum-title" id="sum-title">כל הכבוד!</div>
+      <div class="stars" id="sum-stars">☆☆☆</div>
+      <div class="sum-score" id="sum-score">0</div>
+      <div class="stat-grid">
+        <div class="stat"><b id="st-perfect">0</b><span>מושלם</span></div>
+        <div class="stat"><b id="st-good">0</b><span>טוב</span></div>
+        <div class="stat"><b id="st-miss">0</b><span>פספוסים</span></div>
+        <div class="stat"><b id="st-combo">0</b><span>רצף הכי ארוך</span></div>
+        <div class="stat"><b id="st-acc">0%</b><span>דיוק</span></div>
+        <div class="stat"><b id="st-time">0:00</b><span>זמן ריקוד</span></div>
+      </div>
+      <div class="sum-row">
+        <button class="btn" id="btn-again">עוד סיבוב</button>
+        <button class="btn ghost" id="btn-home">שיר אחר</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+</div>
+<script type="module">
+/* =====================================================================
+   כוכב הדאנס — Just-Dance style browser game
+   Camera pose tracking: MediaPipe Pose Landmarker (WASM, on-device)
+   Music analysis + beat map: Web Audio decode + spectral flux + beat tracking
+   ===================================================================== */
+
+const MP_VERSION = '0.10.14';
+const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const avg = (...xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const fmtTime = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+let toastTimer = null;
+function toast(msg, ms = 2600) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), ms);
+}
+
+/* =====================================================================
+   1. BUILT-IN DEMO TRACKS — synthesized from scratch (no external audio)
+   ===================================================================== */
+const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12); // midi -> Hz
+
+function makeNoise(rng) { return () => rng() * 2 - 1; }
+
+function synthTrack(style, sr) {
+  const cfg = {
+    neon:  { name: 'ניאון 124', bpm: 124, bars: 40, mood: 'דאנס ארבע-על-הרצפה', hue: '#25e5ff' },
+    boom:  { name: 'בום-באפ 96', bpm: 96,  bars: 28, mood: 'היפ הופ איטי וכבד', hue: '#ffd23f' },
+    pop:   { name: 'פופ 112', bpm: 112, bars: 36, mood: 'פופ קופצני', hue: '#ff3ea5' }
+  }[style];
+  const spb = 60 / cfg.bpm, bar = spb * 4;
+  const dur = cfg.bars * bar + 2.2;
+  const n = Math.ceil(dur * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  const rng = mulberry32(hashStr(style));
+  const noise = makeNoise(rng);
+
+  const prog = style === 'boom' ? [[57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65], [57, 60, 64, 67]]
+             : style === 'pop'  ? [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]]
+             :                    [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+
+  function add(sampleIdx, v, pan) {
+    if (sampleIdx < 0 || sampleIdx >= n) return;
+    const l = Math.sqrt((1 - pan) / 2 + 0.5), r = Math.sqrt((pan + 1) / 2 + 0.5);
+    L[sampleIdx] += v * l; R[sampleIdx] += v * r;
+  }
+  function kick(t, vel = 1) {
+    const s0 = Math.floor(t * sr); let ph = 0;
+    const len = Math.floor(0.42 * sr);
+    for (let i = 0; i < len; i++) {
+      const u = i / sr;
+      const f = 48 + 130 * Math.exp(-u * 32);
+      ph += 2 * Math.PI * f / sr;
+      const env = Math.exp(-u * 7.5) * (1 - Math.exp(-u * 900));
+      add(s0 + i, Math.sin(ph) * env * 0.95 * vel, 0);
+      if (i < 220) add(s0 + i, (Math.random() * 2 - 1) * 0.16 * vel * (1 - i / 220), 0);
+    }
+  }
+  function snare(t, vel = 1) {
+    const s0 = Math.floor(t * sr); const len = Math.floor(0.26 * sr);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / sr, env = Math.exp(-u * 17);
+      const nz = noise(); lp = lp * 0.45 + nz * 0.55;
+      add(s0 + i, (lp * 0.5 + Math.sin(2 * Math.PI * 190 * u) * 0.22) * env * 0.75 * vel, 0.05);
+    }
+  }
+  function clap(t, vel = 1) {
+    for (let k = 0; k < 3; k++) {
+      const s0 = Math.floor((t + k * 0.011) * sr); const len = Math.floor(0.16 * sr);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const u = i / sr, env = Math.exp(-u * 26);
+        const nz = noise(); const hp = nz - prev; prev = nz;
+        add(s0 + i, hp * env * 0.28 * vel, -0.1 + k * 0.08);
+      }
+    }
+  }
+  function hat(t, vel = 1, open = false) {
+    const s0 = Math.floor(t * sr); const len = Math.floor((open ? 0.22 : 0.06) * sr);
+    let prev = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / sr, env = Math.exp(-u * (open ? 16 : 65));
+      const nz = noise(); const hp = nz - prev; prev = nz;
+      add(s0 + i, hp * env * 0.16 * vel, 0.18);
+    }
+  }
+  function bass(t, d, midi, vel = 1) {
+    const s0 = Math.floor(t * sr); const len = Math.floor(d * sr);
+    const f = NOTE(midi); let ph = 0, lp = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / sr;
+      const env = Math.min(1, u * 90) * Math.exp(-u * 2.2) * (u > d - 0.03 ? Math.max(0, (d - u) / 0.03) : 1);
+      ph += f / sr; ph -= Math.floor(ph);
+      const saw = ph * 2 - 1;
+      lp += (saw - lp) * 0.12;
+      add(s0 + i, lp * env * 0.34 * vel, 0);
+    }
+  }
+  function pad(t, d, midis, vel = 1) {
+    const s0 = Math.floor(t * sr); const len = Math.floor(d * sr);
+    const phases = [], det = [0.997, 1, 1.004, 0.5];
+    midis.forEach(() => phases.push(0));
+    for (let i = 0; i < len; i++) {
+      const u = i / sr;
+      const env = Math.min(1, u / 0.18) * Math.min(1, (d - u) / 0.25) * 0.9;
+      let v = 0;
+      for (let k = 0; k < midis.length; k++) {
+        const f = NOTE(midis[k]);
+        for (let j = 0; j < det.length; j++) {
+          phases[k] += f * det[j] / sr; phases[k] -= Math.floor(phases[k]);
+          v += (phases[k] * 2 - 1) * 0.09;
+        }
+      }
+      add(s0 + i, v * env * 0.5 * vel, 0.0);
+    }
+  }
+  function pluck(t, midi, vel = 1) {
+    const s0 = Math.floor(t * sr); const len = Math.floor(0.3 * sr);
+    const f = NOTE(midi); let ph = 0, lp = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / sr, env = Math.exp(-u * 11) * Math.min(1, u * 400);
+      ph += f / sr; ph -= Math.floor(ph);
+      const tri = Math.abs(ph * 4 - 2) - 1;
+      lp += (tri - lp) * 0.3;
+      add(s0 + i, lp * env * 0.22 * vel, 0.12);
+    }
+  }
+
+  for (let b = 0; b < cfg.bars; b++) {
+    const t0 = b * bar;
+    const section = Math.floor(b / 8) % 3;      // 0 intro, 1 verse, 2 chorus
+    const chord = prog[b % prog.length];
+    const root = chord[0] - 12;
+
+    if (style === 'boom') {
+      // boom-bap: kick 1 and 3.5, snare 2 and 4
+      kick(t0, 1); kick(t0 + spb * 2.5, 0.85);
+      if (section > 0) kick(t0 + spb * 3.25, 0.5);
+      snare(t0 + spb, 1); snare(t0 + spb * 3, 1);
+      for (let e = 0; e < 8; e++) hat(t0 + e * spb / 2, e % 2 ? 0.55 : 0.9);
+      for (let e = 0; e < 4; e++) bass(t0 + e * spb, spb * 0.9, root + (e === 3 ? 7 : 0), 0.9);
+      if (section === 2) { pad(t0, bar, chord, 0.8); for (let e = 0; e < 8; e++) if (rng() > 0.45) pluck(t0 + e * spb / 2, chord[Math.floor(rng() * chord.length)] + 12, 0.6); }
+      else if (section === 1) pad(t0, bar, chord, 0.45);
+    } else {
+      // four-on-floor
+      for (let q = 0; q < 4; q++) kick(t0 + q * spb, 1);
+      for (let q = 0; q < 4; q++) hat(t0 + q * spb + spb / 2, 1, q === 3);
+      if (section > 0) { clap(t0 + spb, 0.9); clap(t0 + spb * 3, 0.9); }
+      for (let e = 0; e < 8; e++) bass(t0 + e * spb / 2, spb * 0.42, root + (e % 4 === 3 ? 12 : 0), 0.85);
+      if (section > 0) pad(t0, bar, chord, section === 2 ? 0.9 : 0.6);
+      if (section === 2) for (let e = 0; e < 8; e++) pluck(t0 + e * spb / 2, chord[(e + b) % chord.length] + 12, 0.7);
+      if (section === 0 && b % 4 === 3) snare(t0 + spb * 3.5, 0.6);
+    }
+  }
+  // gentle master: soft clip + fade in/out
+  for (let i = 0; i < n; i++) {
+    let l = Math.tanh(L[i] * 1.15), r = Math.tanh(R[i] * 1.15);
+    const u = i / sr;
+    const fade = Math.min(1, u / 0.25) * Math.min(1, (dur - u) / 1.2);
+    L[i] = l * fade * 0.9; R[i] = r * fade * 0.9;
+  }
+  return { cfg, L, R, sr, dur };
+}
+
+function trackToBuffer(track, ctx) {
+  const buf = ctx.createBuffer(2, track.L.length, track.sr);
+  buf.copyToChannel(track.L, 0);
+  buf.copyToChannel(track.R, 1);
+  return buf;
+}
+
+/* =====================================================================
+   2. MUSIC ANALYSIS — onset envelope, tempo, beat grid, phrase map
+   ===================================================================== */
+function fftMag(re, im, n) {
+  // in-place iterative radix-2 FFT (re/im length n)
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci;
+        const vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr;
+      }
+    }
+  }
+}
+
+function analyzeBuffer(buffer, onProgress) {
+  const sr = buffer.sampleRate;
+  const nCh = buffer.numberOfChannels;
+  const len = buffer.length;
+  const mono = new Float32Array(len);
+  for (let c = 0; c < nCh; c++) {
+    const d = buffer.getChannelData(c);
+    for (let i = 0; i < len; i++) mono[i] += d[i] / nCh;
+  }
+
+  const N = 1024, hop = 512;
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const nFrames = Math.max(1, Math.floor((len - N) / hop));
+  const flux = new Float32Array(nFrames);
+  const re = new Float32Array(N), im = new Float32Array(N);
+  let prevMag = new Float32Array(N / 2);
+
+  for (let f = 0; f < nFrames; f++) {
+    const off = f * hop;
+    for (let i = 0; i < N; i++) { re[i] = mono[off + i] * win[i]; im[i] = 0; }
+    fftMag(re, im, N);
+    let s = 0;
+    for (let k = 1; k < N / 2; k++) {
+      const mag = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+      const d = mag - prevMag[k];
+      if (d > 0) s += d * (1 + 2 * Math.min(1, k / 64));   // weight low-mid for percussive onsets
+      prevMag[k] = mag;
+    }
+    flux[f] = s;
+    if (onProgress && f % 400 === 0) onProgress(f / nFrames);
+  }
+  // normalize + smooth (remove DC trend)
+  let mean = 0; for (let i = 0; i < nFrames; i++) mean += flux[i]; mean /= nFrames;
+  const env = new Float32Array(nFrames);
+  for (let i = 0; i < nFrames; i++) env[i] = Math.max(0, flux[i] - mean);
+  // local mean subtraction over ~0.4s
+  const w = Math.round(0.4 * sr / hop);
+  const env2 = new Float32Array(nFrames);
+  let acc = 0;
+  for (let i = 0; i < nFrames; i++) {
+    acc += env[i];
+    if (i - w >= 0) acc -= env[i - w];
+    const local = acc / Math.min(i + 1, w);
+    env2[i] = Math.max(0, env[i] - local * 0.9);
+  }
+  const frameRate = sr / hop;
+
+  // --- tempo via autocorrelation with a musical prior ---
+  const minBpm = 68, maxBpm = 180;
+  const lagMin = Math.max(2, Math.floor(frameRate * 60 / maxBpm));
+  const lagMax = Math.min(nFrames - 2, Math.ceil(frameRate * 60 / minBpm));
+  let best = { lag: lagMin, score: -1 };
+  const ac = new Float32Array(lagMax + 2);
+  for (let lag = lagMin; lag <= lagMax; lag++) {
+    let s = 0;
+    for (let i = lag; i < nFrames; i++) s += env2[i] * env2[i - lag];
+    s /= (nFrames - lag);
+    ac[lag] = s;
+    const bpm = 60 * frameRate / lag;
+    const prior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 118) / 0.85, 2));
+    const sc = s * prior;
+    if (sc > best.score) best = { lag, score: sc, bpm };
+  }
+  let period = best.lag;
+  // prefer the octave that lands closest to 100-140 BPM if scores are similar
+  for (const cand of [period / 2, period * 2]) {
+    const c = Math.round(cand);
+    if (c >= lagMin && c <= lagMax && ac[c] > best.score * 0.75) {
+      const bpm = 60 * frameRate / c;
+      if (Math.abs(bpm - 120) < Math.abs(60 * frameRate / period - 120)) { period = c; break; }
+    }
+  }
+
+  // --- best phase for the comb, then snap each beat to a nearby onset peak ---
+  let bestPhase = 0, bestPhaseScore = -1;
+  for (let p = 0; p < period; p++) {
+    let s = 0, cnt = 0;
+    for (let i = p; i < nFrames; i += period) { s += env2[Math.round(i)]; cnt++; }
+    s /= Math.max(1, cnt);
+    if (s > bestPhaseScore) { bestPhaseScore = s; bestPhase = p; }
+  }
+  const beats = [];
+  const tol = Math.max(2, Math.round(period * 0.13));
+  for (let i = bestPhase; i < nFrames; i += period) {
+    const c = Math.round(i);
+    let bi = c, bv = -1;
+    for (let k = c - tol; k <= c + tol; k++) {
+      if (k < 0 || k >= nFrames) continue;
+      if (env2[k] > bv) { bv = env2[k]; bi = k; }
+    }
+    const t = bi * hop / sr;
+    if (!beats.length || t - beats[beats.length - 1] > period * hop / sr * 0.55) beats.push(t);
+  }
+  // extend the grid to the very start/end of the track so nothing is left unmapped
+  const step = period * hop / sr;
+  while (beats.length && beats[0] - step > 0.12) beats.unshift(beats[0] - step);
+  while (beats.length && beats[beats.length - 1] + step < len / sr - 0.25) beats.push(beats[beats.length - 1] + step);
+
+  // --- downbeat (which of every 4 beats is the "1") ---
+  const energyAt = (t) => {
+    const i = Math.round(t * sr / hop);
+    let s = 0; for (let k = -2; k <= 2; k++) { const j = i + k; if (j >= 0 && j < nFrames) s += env2[j]; }
+    return s;
+  };
+  const beatEnergy = beats.map(energyAt);
+  let downbeat = 0, bestDown = -1;
+  for (let o = 0; o < 4; o++) {
+    let s = 0, c = 0;
+    for (let i = o; i < beats.length; i += 4) { s += beatEnergy[i]; c++; }
+    s /= Math.max(1, c);
+    if (s > bestDown) { bestDown = s; downbeat = o; }
+  }
+
+  const bpm = Math.round(60 / step * 10) / 10;
+  const durations = beats.slice(1).map((t, i) => t - beats[i]);
+  return { bpm, step, beats, downbeat, beatEnergy, duration: len / sr, frameRate, env2, hop, sr, beatDurMedian: durations.sort((a, b) => a - b)[Math.floor(durations.length / 2)] || step };
+}
+
+/* =====================================================================
+   3. MOVES — target poses, Hebrew names, reference figure poses
+   Coordinates: x+ = screen right = the player's LEFT arm (mirror view),
+   y+ = up, origin at the hip line, 1 unit = shoulder width.
+   ===================================================================== */
+const BASE_POSE = {
+  head: [0, 2.1], neck: [0, 1.6],
+  lsh: [0.5, 1.5], rsh: [-0.5, 1.5],
+  lelb: [0.6, 0.8], relb: [-0.6, 0.8],
+  lwr: [0.65, 0.05], rwr: [-0.65, 0.05],
+  lhip: [0.3, 0], rhip: [-0.3, 0],
+  lknee: [0.33, -1.0], rknee: [-0.33, -1.0],
+  lank: [0.35, -1.9], rank: [-0.35, -1.9]
+};
+const pose = (o) => Object.assign({}, BASE_POSE, o);
+
+const rampUp = (v, target, tol) => clamp((v - (target - tol)) / tol);
+const rampDown = (v, target, tol) => clamp(((target + tol) - v) / tol);
+const near = (v, target, tol) => clamp(1 - Math.abs(v - target) / tol);
+const soft = (s) => Math.pow(clamp(s), 1.15);
+
+const MOVES = {
+  up_both: {
+    name: 'ידיים למעלה', hint: 'שתי הידיים ישרות מעל הראש', beats: 2,
+    pose: pose({ lwr: [0.5, 3.05], lelb: [0.55, 2.25], rwr: [-0.5, 3.05], relb: [-0.55, 2.25] }),
+    score: f => rampUp(f.lw.y, 1.15, 0.75) * rampUp(f.rw.y, 1.15, 0.75)
+  },
+  up_left: {
+    name: 'יד שמאל למעלה', hint: 'יד שמאל מעל הראש, ימין למטה', beats: 2,
+    pose: pose({ lwr: [0.45, 3.05], lelb: [0.5, 2.25], rwr: [-0.6, 0.1], relb: [-0.85, 0.85] }),
+    score: f => rampUp(f.lw.y, 1.15, 0.75) * rampDown(f.rw.y, 0.15, 0.7)
+  },
+  up_right: {
+    name: 'יד ימין למעלה', hint: 'יד ימין מעל הראש, שמאל למטה', beats: 2,
+    pose: pose({ rwr: [-0.45, 3.05], relb: [-0.5, 2.25], lwr: [0.6, 0.1], lelb: [0.85, 0.85] }),
+    score: f => rampUp(f.rw.y, 1.15, 0.75) * rampDown(f.lw.y, 0.15, 0.7)
+  },
+  tpose: {
+    name: 'ידיים לצדדים', hint: 'ידיים ישרות לצדדים בגובה הכתפיים', beats: 2,
+    pose: pose({ lwr: [2.0, 1.45], lelb: [1.25, 1.45], rwr: [-2.0, 1.45], relb: [-1.25, 1.45] }),
+    score: f => avg(rampUp(Math.abs(f.lw.x), 1.3, 0.8), rampUp(Math.abs(f.rw.x), 1.3, 0.8)) *
+                  avg(near(f.lw.y, 0, 1.0), near(f.rw.y, 0, 1.0))
+  },
+  hips: {
+    name: 'ידיים על המותניים', hint: 'שתי הידיים נחות על המותניים', beats: 2,
+    pose: pose({ lwr: [0.36, 0.12], lelb: [1.15, 1.05], rwr: [-0.36, 0.12], relb: [-1.15, 1.05] }),
+    score: f => avg(
+      rampDown(dist(f.lw, f.lhip), 0.3, 0.55) * rampUp(Math.abs(f.lelb.x) - Math.abs(f.lw.x), 0.35, 0.4),
+      rampDown(dist(f.rw, f.rhip), 0.3, 0.55) * rampUp(Math.abs(f.relb.x) - Math.abs(f.rw.x), 0.35, 0.4))
+  },
+  squat: {
+    name: 'סקוואט', hint: 'כופף ברכיים ותוריד את הגוף', beats: 2,
+    pose: pose({ head: [0, 1.85], neck: [0, 1.4], lsh: [0.5, 1.3], rsh: [-0.5, 1.3],
+                 lelb: [1.0, 0.75], relb: [-1.0, 0.75], lwr: [1.25, 0.2], rwr: [-1.25, 0.2],
+                 lknee: [0.85, -0.5], rknee: [-0.85, -0.5], lank: [0.6, -1.05], rank: [-0.6, -1.05] }),
+    score: f => f.squat
+  },
+  lean_left: {
+    name: 'הטיה שמאלה', hint: 'הטה את כל הגוף לשמאל', beats: 2,
+    pose: pose({ head: [0.75, 2.1], neck: [0.6, 1.6], lsh: [1.1, 1.5], rsh: [0.1, 1.5],
+                 lelb: [1.55, 0.85], relb: [0.55, 0.85], lwr: [1.7, 0.1], rwr: [0.7, 0.1] }),
+    score: f => rampUp(f.lean, 0.3, 0.3)
+  },
+  lean_right: {
+    name: 'הטיה ימינה', hint: 'הטה את כל הגוף לימין', beats: 2,
+    pose: pose({ head: [-0.75, 2.1], neck: [-0.6, 1.6], lsh: [-0.1, 1.5], rsh: [-1.1, 1.5],
+                 lelb: [-0.55, 0.85], relb: [-1.55, 0.85], lwr: [-0.7, 0.1], rwr: [-1.7, 0.1] }),
+    score: f => rampUp(-f.lean, 0.3, 0.3)
+  },
+  clap: {
+    name: 'מחיאות כפיים', hint: 'הצמד את הידיים זו לזו מול החזה', beats: 2,
+    pose: pose({ lwr: [0.12, 0.85], rwr: [-0.12, 0.85], lelb: [0.95, 0.95], relb: [-0.95, 0.95] }),
+    score: f => rampDown(dist(f.lw, f.rw), 0.45, 0.85) * near((f.lw.y + f.rw.y) / 2, -0.6, 1.05)
+  }
+};
+const MOVE_IDS = Object.keys(MOVES);
+const EASY_MOVES = ['up_both', 'up_left', 'up_right', 'tpose', 'hips', 'clap'];
+const HARD_MOVES = ['squat', 'lean_left', 'lean_right'];
+
+/* ---------- pose -> features ---------- */
+const LM = { nose: 0, lsh: 11, rsh: 12, lelb: 13, relb: 14, lwr: 15, rwr: 16, lhip: 23, rhip: 24, lknee: 25, rknee: 26, lank: 27, rank: 28 };
+
+function featuresFromLandmarks(lm, cal, aspect = 4 / 3) {
+  if (!lm || lm.length < 29) return null;
+  const P = (i) => lm[i];
+  const A = (p) => ({ x: p.x * aspect, y: p.y, visibility: p.visibility ?? 1 });
+  const lsh = A(P(LM.lsh)), rsh = A(P(LM.rsh)), lhip = A(P(LM.lhip)), rhip = A(P(LM.rhip));
+  const lknee = A(P(LM.lknee)), rknee = A(P(LM.rknee)), lank = A(P(LM.lank)), rank = A(P(LM.rank));
+  const vis = Math.min(lsh.visibility, rsh.visibility, lhip.visibility, rhip.visibility);
+  const shMid = mid(lsh, rsh), hipMid = mid(lhip, rhip);
+  const S = Math.max(1e-3, dist(lsh, rsh));
+  const loc = (p) => ({ x: (p.x - shMid.x) / S, y: (shMid.y - p.y) / S });
+  const lw = loc(A(P(LM.lwr))), rw = loc(A(P(LM.rwr)));
+  const lelb = loc(A(P(LM.lelb))), relb = loc(A(P(LM.relb)));
+  const hipY = (hipMid.y - shMid.y) / S;
+  const lean = (shMid.x - hipMid.x) / S;
+  const ankleVis = Math.min(lank.visibility, rank.visibility);
+  const ankMid = mid(lank, rank);
+  const legRatio = (ankMid.y - hipMid.y) / S;
+  const ang = (a, b, c) => {
+    const v1 = { x: a.x - b.x, y: a.y - b.y }, v2 = { x: c.x - b.x, y: c.y - b.y };
+    const d = (v1.x * v2.x + v1.y * v2.y) / (Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y) + 1e-9);
+    return Math.acos(clamp(d, -1, 1)) * 180 / Math.PI;
+  };
+  const kneeAngle = avg(ang(lhip, lknee, lank), ang(rhip, rknee, rank));
+  const squat = ankleVis > 0.3
+    ? avg(rampDown(legRatio, 1.3, 0.55), rampDown(kneeAngle, 130, 50))
+    : rampDown(kneeAngle, 130, 50);
+  return { lw, rw, lelb, relb, lhip: loc(lhip), rhip: loc(rhip), hipY, lean, squat, legRatio, kneeAngle, vis, S };
+}
+
+/* ---------- reference dancer drawing ---------- */
+const LIMBS = [
+  ['neck', 'lsh'], ['neck', 'rsh'], ['lsh', 'lelb'], ['lelb', 'lwr'],
+  ['rsh', 'relb'], ['relb', 'rwr'], ['neck', 'lhip'], ['neck', 'rhip'],
+  ['lhip', 'rhip'], ['lhip', 'lknee'], ['lknee', 'lank'], ['rhip', 'rknee'], ['rknee', 'rank']
+];
+
+function drawDancer(ctx, W, H, spec, opts = {}) {
+  const pulse = opts.pulse ?? 0;
+  const alpha = opts.alpha ?? 1;
+  ctx.clearRect(0, 0, W, H);
+  const scale = Math.min(W / 4.6, H / 6.4) * (1 + pulse * 0.03);
+  const cx = W / 2, cy = H * 0.62;
+  const X = (p) => cx + p[0] * scale;
+  const Y = (p) => cy - (p[1] + 0.15) * scale;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // glow pass
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, opts.c1 || '#25e5ff');
+  grad.addColorStop(1, opts.c2 || '#ff3ea5');
+  ctx.strokeStyle = grad;
+  ctx.shadowColor = opts.c1 || '#25e5ff';
+  ctx.shadowBlur = 18;
+
+  for (const pass of [0, 1]) {
+    ctx.lineWidth = pass === 0 ? Math.max(6, scale * 0.16) : Math.max(3, scale * 0.075);
+    ctx.globalAlpha = alpha * (pass === 0 ? 0.35 : 1);
+    ctx.beginPath();
+    for (const [a, b] of LIMBS) {
+      ctx.moveTo(X(spec[a]), Y(spec[a]));
+      ctx.lineTo(X(spec[b]), Y(spec[b]));
+    }
+    ctx.stroke();
+  }
+
+  // head
+  const hr = scale * 0.42;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.arc(X(spec.head), Y(spec.head), hr, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(10,16,34,.65)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(3, scale * 0.08);
+  ctx.strokeStyle = grad;
+  ctx.stroke();
+  // face dot (looking at you)
+  ctx.beginPath();
+  ctx.arc(X(spec.head) - hr * 0.32, Y(spec.head) + hr * 0.1, hr * 0.09, 0, Math.PI * 2);
+  ctx.arc(X(spec.head) + hr * 0.32, Y(spec.head) + hr * 0.1, hr * 0.09, 0, Math.PI * 2);
+  ctx.fillStyle = opts.c1 || '#25e5ff';
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- skeleton overlay on the camera ---------- */
+const POSE_CONN = [
+  [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
+  [23, 25], [25, 27], [24, 26], [26, 28], [11, 24], [12, 23]
+];
+function drawSkeleton(ctx, lm, W, H, quality) {
+  if (!lm) return;
+  ctx.clearRect(0, 0, W, H);
+  const X = (p) => (1 - p.x) * W, Y = (p) => p.y * H;
+  const hue = quality > 0.65 ? '#b6ff3d' : quality > 0.35 ? '#25e5ff' : '#ff3ea5';
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.shadowColor = hue; ctx.shadowBlur = 14;
+  ctx.strokeStyle = hue;
+  ctx.lineWidth = Math.max(3, W / 190);
+  ctx.globalAlpha = 0.95;
+  ctx.beginPath();
+  for (const [a, b] of POSE_CONN) {
+    const pa = lm[a], pb = lm[b];
+    if (!pa || !pb) continue;
+    if ((pa.visibility ?? 1) < 0.25 || (pb.visibility ?? 1) < 0.25) continue;
+    ctx.moveTo(X(pa), Y(pa)); ctx.lineTo(X(pb), Y(pb));
+  }
+  ctx.stroke();
+  ctx.fillStyle = hue;
+  for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+    const p = lm[i]; if (!p) continue;
+    if ((p.visibility ?? 1) < 0.25) continue;
+    ctx.beginPath(); ctx.arc(X(p), Y(p), Math.max(2.5, W / 220), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* =====================================================================
+   4. GAME STATE
+   ===================================================================== */
+const S = {
+  audio: null, buffer: null, songName: '', track: null,
+  analysis: null, moves: [], idx: -1,
+  score: 0, combo: 0, bestCombo: 0, mult: 1,
+  counts: { perfect: 0, good: 0, ok: 0, miss: 0 },
+  simAcc: 0, simT: 0, totalSim: 0, totalT: 0,
+  cal: { hipY: 1.5 }, calSamples: [], calibrating: false,
+  landmarker: null, poseReady: false, poseError: '',
+  lastLm: null, quality: 0, lastVideoTime: -1,
+  playing: false, paused: false, source: null,
+  playOffset: 0, playStartCtx: 0, songOffsetBase: 0, songTime: 0,
+  endless: false, danceStart: 0, danceSeconds: 0,
+  testMode: false, testAcc: 0.88, screen: 'home',
+  refBeat: 0, lastJudge: null
+};
+
+const params = new URLSearchParams(location.search);
+if (params.get('test') !== null) S.testMode = true;
+if (params.get('acc')) S.testAcc = clamp(parseFloat(params.get('acc')) || 0.88, 0, 1);
+
+function showScreen(name) {
+  S.screen = name;
+  for (const el of document.querySelectorAll('.screen')) el.classList.remove('on');
+  const el = document.getElementById('scr-' + name);
+  if (el) el.classList.add('on');
+}
+
+function ensureAudioCtx() {
+  if (!S.audio) S.audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (S.audio.state === 'suspended') S.audio.resume();
+  return S.audio;
+}
+
+/* =====================================================================
+   5. BEAT MAP -> MOVE LIST
+   ===================================================================== */
+function buildMoves(analysis, seed, fromTime = 0) {
+  const { beats, beatEnergy, downbeat } = analysis;
+  const rng = mulberry32(seed);
+  const maxE = Math.max(1e-6, ...beatEnergy);
+  const moves = [];
+  let i = downbeat;
+  while (i < beats.length && beats[i] < Math.max(1.1, fromTime)) i += 4;
+  if (i >= beats.length) i = downbeat;
+  const startIdx = i;
+  let last = null;
+  while (i < beats.length - 1) {
+    const sectionIdx = Math.floor((i - startIdx) / 8);
+    const energy = (beatEnergy[i] || 0) / maxE;
+    let dur = 2;
+    if (rng() < 0.2 && sectionIdx > 0) dur = 4;
+    const j = Math.min(beats.length - 1, i + dur);
+    if (j <= i || beats[j] - beats[i] < 1.6 * (analysis.step || 0.4)) break;
+    let pool = MOVE_IDS.filter((m) => m !== last);
+    if (sectionIdx === 0) pool = pool.filter((m) => EASY_MOVES.includes(m));
+    else if (energy < 0.45) pool = pool.filter((m) => !HARD_MOVES.includes(m) || rng() < 0.15);
+    if (!pool.length) pool = MOVE_IDS.filter((m) => m !== last);
+    const id = pool[Math.floor(rng() * pool.length)];
+    moves.push({ id, t0: beats[i], t1: beats[j], judge: null, sim: 0 });
+    last = id;
+    i = j;
+  }
+  return moves;
+}
+
+/* =====================================================================
+   6. SONG LOADING + ANALYSIS SCREEN
+   ===================================================================== */
+const AN_STAGES = [
+  'מפענח את האודיו…',
+  'בונה ספקטרוגרמה…',
+  'מאתר את פעימות התופים…',
+  'מחשב את הקצב (BPM)…',
+  'מיישר את הרשת לקצב…',
+  'מזהה בתים ופזמונים…',
+  'בונה מפת תנועות…'
+];
+
+function anProgress(p, stage, sub) {
+  $('#ring').style.setProperty('--p', (p * 100).toFixed(0) + '%');
+  $('#an-pct').textContent = Math.round(p * 100) + '%';
+  if (stage != null) $('#an-stage').textContent = AN_STAGES[Math.min(stage, AN_STAGES.length - 1)];
+  if (sub != null) $('#an-sub').textContent = sub;
+}
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+async function analyzeAndStart(buffer, name) {
+  showScreen('analysis');
+  ensureAudioCtx();
+  $('#an-eq').innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="animation-delay:${(i * 0.09).toFixed(2)}s"></i>`).join('');
+  anProgress(0.02, 0, name);
+  await nextFrame();
+  try {
+    const t0 = performance.now();
+    anProgress(0.08, 1);
+    await nextFrame();
+    const analysis = analyzeBuffer(buffer, (p) => anProgress(0.1 + p * 0.55, 2));
+    anProgress(0.68, 3, `${analysis.bpm} BPM`);
+    await nextFrame();
+    anProgress(0.8, 4);
+    await nextFrame();
+    anProgress(0.9, 5);
+    await nextFrame();
+    const moves = buildMoves(analysis, hashStr(name + buffer.length), 0);
+    anProgress(1, 6, `${moves.length} תנועות · ${analysis.bpm} BPM · ${fmtTime(buffer.duration)}`);
+    await new Promise((r) => setTimeout(r, 420));
+    S.buffer = buffer;
+    S.songName = name;
+    S.analysis = analysis;
+    S.moves = moves;
+    console.log('[dance] analysis ms', Math.round(performance.now() - t0), 'bpm', analysis.bpm, 'beats', analysis.beats.length, 'moves', moves.length);
+    startDance();
+  } catch (e) {
+    console.error(e);
+    toast('לא הצלחתי לנתח את השיר: ' + e.message, 4000);
+    showScreen('home');
+  }
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  $('#home-status').textContent = 'טוען את ' + file.name + '…';
+  try {
+    const ctx = ensureAudioCtx();
+    const arr = await file.arrayBuffer();
+    const buffer = await ctx.decodeAudioData(arr.slice(0));
+    $('#home-status').textContent = '';
+    analyzeAndStart(buffer, file.name.replace(/\.[a-z0-9]+$/i, ''));
+  } catch (e) {
+    console.error(e);
+    $('#home-status').textContent = 'לא הצלחתי לקרוא את הקובץ. נסה MP3 / M4A / WAV.';
+  }
+}
+
+async function loadDemo(style) {
+  $('#home-status').textContent = 'בונה את השיר…';
+  await nextFrame();
+  try {
+    const ctx = ensureAudioCtx();
+    const track = synthTrack(style, 44100);
+    const buffer = trackToBuffer(track, ctx);
+    $('#home-status').textContent = '';
+    S.track = track;
+    await analyzeAndStart(buffer, track.cfg.name);
+  } catch (e) {
+    console.error(e);
+    $('#home-status').textContent = 'שגיאה ביצירת השיר: ' + e.message;
+  }
+}
+
+/* =====================================================================
+   7. CAMERA + POSE
+   ===================================================================== */
+async function startCamera() {
+  const video = $('#cam');
+  if (S.testMode && !navigator.mediaDevices) throw new Error('no camera api');
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+    audio: false
+  });
+  video.srcObject = stream;
+  await video.play().catch(() => {});
+  return stream;
+}
+
+async function initPose() {
+  if (S.landmarker) return S.landmarker;
+  const vision = await import(`${MP_BASE}/vision_bundle.mjs`);
+  const fileset = await vision.FilesetResolver.forVisionTasks(`${MP_BASE}/wasm`);
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetPath: MP_MODEL, delegate },
+    runningMode: 'VIDEO', numPoses: 1,
+    minPoseDetectionConfidence: 0.45, minPosePresenceConfidence: 0.45, minTrackingConfidence: 0.45
+  });
+  try {
+    S.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts('GPU'));
+  } catch (e) {
+    console.warn('GPU delegate failed, falling back to CPU', e);
+    S.landmarker = await vision.PoseLandmarker.createFromOptions(fileset, opts('CPU'));
+  }
+  S.poseReady = true;
+  return S.landmarker;
+}
+
+function detectPose(now) {
+  const video = $('#cam');
+  if (!S.landmarker || !video.videoWidth) return null;
+  if (video.currentTime === S.lastVideoTime) return S.lastLm;
+  S.lastVideoTime = video.currentTime;
+  try {
+    const res = S.landmarker.detectForVideo(video, now);
+    const lm = res && res.landmarks && res.landmarks[0] ? res.landmarks[0] : null;
+    S.lastLm = lm;
+    return lm;
+  } catch (e) {
+    console.warn('detect error', e);
+    return S.lastLm;
+  }
+}
+
+/* =====================================================================
+   8. PLAYBACK
+   ===================================================================== */
+function rawTime() {
+  if (!S.playing) return S.songTime || 0;
+  return S.playOffset + (S.audio.currentTime - S.playStartCtx);
+}
+function absTime() { return (S.loopBase || 0) + rawTime(); }
+
+function playFrom(offset) {
+  const ctx = ensureAudioCtx();
+  if (S.source) { try { S.source.stop(); } catch (e) {} S.source = null; }
+  const src = ctx.createBufferSource();
+  src.buffer = S.buffer;
+  const g = ctx.createGain();
+  g.gain.value = 0.95;
+  src.connect(g).connect(ctx.destination);
+  src.start(0, Math.max(0, offset));
+  S.source = src;
+  S.playStartCtx = ctx.currentTime;
+  S.playOffset = Math.max(0, offset);
+  S.playing = true;
+  src.onended = () => {
+    if (!S.playing) return;
+    if (rawTime() >= S.buffer.duration - 0.08) onSongEnd();
+  };
+}
+
+function pauseGame() {
+  if (!S.playing) return;
+  S.songTime = rawTime();
+  S.playing = false;
+  if (S.source) { try { S.source.stop(); } catch (e) {} S.source = null; }
+  S.paused = true;
+  $('#ov-pause').classList.add('on');
+}
+function resumeGame() {
+  $('#ov-pause').classList.remove('on');
+  S.paused = false;
+  playFrom(S.songTime || 0);
+}
+
+function onSongEnd() {
+  S.songTime = S.buffer.duration;
+  S.playing = false;
+  if (S.endless) {
+    S.loopBase = (S.loopBase || 0) + S.buffer.duration;
+    const extra = buildMoves(S.analysis, hashStr('loop' + S.loopBase), 0)
+      .map((m) => ({ ...m, t0: m.t0 + S.loopBase, t1: m.t1 + S.loopBase }));
+    const firstNew = S.moves.length;
+    S.moves = S.moves.concat(extra);
+    if (S.idx >= firstNew || S.idx >= S.moves.length - extra.length) { S.idx = firstNew; beginMove(firstNew); }
+    playFrom(0);
+  } else {
+    $('#ov-end').classList.add('on');
+  }
+}
+
+/* =====================================================================
+   9. DANCE FLOW
+   ===================================================================== */
+function resetStats() {
+  S.score = 0; S.combo = 0; S.bestCombo = 0; S.mult = 1;
+  S.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+  S.simAcc = 0; S.simT = 0; S.totalSim = 0; S.totalT = 0;
+  S.idx = -1; S.loopBase = 0; S.songTime = 0; S.danceSeconds = 0;
+  S.lastJudge = null;
+}
+
+async function countdown(n) {
+  const el = $('#countdown');
+  for (let i = n; i > 0; i--) {
+    el.textContent = i;
+    el.classList.add('show');
+    el.style.transform = 'scale(1)';
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  el.textContent = 'רוקד!';
+  await new Promise((r) => setTimeout(r, 450));
+  el.classList.remove('show');
+  el.textContent = '';
+}
+
+async function startDance() {
+  resetStats();
+  showScreen('dance');
+  $('#ov-end').classList.remove('on');
+  $('#ov-pause').classList.remove('on');
+  $('#ov-camera').classList.remove('on');
+  S.cal = { hipY: 1.5 }; S.calSamples = []; S.calibrating = true;
+  S.cameraActive = false;
+  $('#move-name').textContent = 'התכונן…';
+  $('#next-name').textContent = '';
+  $('#hint').textContent = 'עמוד מול המצלמה כך שכל הגוף ייכנס לפריים';
+  sizeOverlay();
+  resizeRefCanvases();
+
+  if (!S.testMode) {
+    try {
+      await startCamera();
+      S.cameraActive = true;
+    } catch (e) {
+      console.warn('camera failed', e);
+      $('#ov-camera').classList.add('on');
+      $('#ov-camera-text').textContent = 'כדי לשחק צריך לאשר גישה למצלמה. לחץ "נסה שוב" ואשר את הבקשה, או המשך במצב בדיקה ללא מצלמה.';
+    }
+    initPose().then(() => {}).catch((e) => { S.poseError = e.message; console.error('pose init', e); });
+  }
+  S.danceStart = absTime();
+  await countdown(3);
+  playFrom(0);
+}
+
+function sizeOverlay() {
+  const c = $('#overlay');
+  const r = c.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.max(1, Math.round(r.width * dpr));
+  c.height = Math.max(1, Math.round(r.height * dpr));
+}
+
+function resizeRefCanvases() {
+  for (const id of ['#ref', '#ref-next']) {
+    const c = $(id);
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (r.width) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+  }
+}
+
+function judgeMove(m) {
+  const a = m.simT > 0.05 ? m.simAcc / m.simT : 0;
+  m.sim = a;
+  let label, cls, pts;
+  if (a >= 0.68) { S.counts.perfect++; label = 'מושלם!'; cls = 'perfect'; S.combo++; }
+  else if (a >= 0.45) { S.counts.good++; label = 'טוב'; cls = 'good'; S.combo++; }
+  else if (a >= 0.25) { S.counts.ok++; label = 'כמעט'; cls = 'ok'; }
+  else { S.counts.miss++; label = 'פספוס'; cls = 'miss'; S.combo = 0; }
+  S.bestCombo = Math.max(S.bestCombo, S.combo);
+  S.mult = 1 + Math.min(1.5, Math.floor(S.combo / 8) * 0.15);
+  pts = Math.round(110 * Math.pow(a, 1.6) * S.mult);
+  S.score += pts;
+  showFeedback(label, cls);
+  S.lastJudge = { label, cls, a };
+}
+
+let fbTimer = null;
+function showFeedback(text, cls) {
+  const el = $('#feedback');
+  el.textContent = text;
+  el.className = 'feedback show ' + cls;
+  clearTimeout(fbTimer);
+  fbTimer = setTimeout(() => { el.className = 'feedback ' + cls; }, 620);
+}
+
+function beginMove(i) {
+  const m = S.moves[i];
+  if (!m) return;
+  m.simAcc = 0; m.simT = 0;
+  const mv = MOVES[m.id];
+  $('#move-name').textContent = mv.name;
+  $('#hint').textContent = mv.hint;
+  const next = S.moves[i + 1];
+  $('#next-name').textContent = next ? 'הבא: ' + MOVES[next.id].name : '';
+}
+
+function currentSpec() {
+  if (S.idx >= 0 && S.moves[S.idx]) return MOVES[S.moves[S.idx].id].pose;
+  return BASE_POSE;
+}
+
+/* ---------- main frame ---------- */
+let lastFrameTs = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (S.screen !== 'dance') return;
+  const dt = Math.min(0.08, Math.max(0, (now - lastFrameTs) / 1000)) || 0;
+  lastFrameTs = now;
+  const t = absTime();
+
+  // --- pose ---
+  let lm = null;
+  if (S.testMode && !S.cameraActive) lm = syntheticLandmarks(t);
+  else if (S.cameraActive) lm = detectPose(now);
+  const aspect = ($('#cam').videoWidth && $('#cam').videoHeight) ? $('#cam').videoWidth / $('#cam').videoHeight : 4 / 3;
+  const f = featuresFromLandmarks(lm, S.cal, aspect);
+  const quality = f ? clamp(f.vis) : 0;
+
+  // --- calibration during the countdown ---
+  if (S.calibrating && f) {
+    S.calSamples.push(f.hipY);
+    if (S.calSamples.length >= 18) {
+      const sorted = S.calSamples.slice().sort((a, b) => a - b);
+      S.cal = { hipY: sorted[Math.floor(sorted.length / 2)] };
+      S.calibrating = false;
+      console.log('[dance] calibrated hipY', S.cal.hipY.toFixed(2));
+    }
+  }
+
+  // --- move lifecycle ---
+  if (S.playing && !S.paused && S.moves.length) {
+    S.danceSeconds = Math.max(S.danceSeconds, t - (S.danceStart || 0));
+    if (S.idx === -1 && t >= S.moves[0].t0) { S.idx = 0; beginMove(0); }
+    while (S.idx >= 0 && S.idx < S.moves.length && t >= S.moves[S.idx].t1) {
+      const cur = S.moves[S.idx];
+      if (!cur.judged) { cur.judged = true; judgeMove(cur); }
+      if (S.idx >= S.moves.length - 1) { S.idx = S.moves.length; break; }
+      S.idx++;
+      beginMove(S.idx);
+    }
+    const m = S.moves[S.idx];
+    if (m && t >= m.t0 && t < m.t1) {
+      const sim = f ? soft(MOVES[m.id].score(f)) : 0;
+      m.simAcc += sim * dt; m.simT += dt;
+      S.totalSim += sim * dt; S.totalT += dt;
+      S.score += Math.round(sim * sim * 26 * dt * S.mult);
+      $('#match-ring').textContent = Math.round(sim * 100) + '%';
+      const prog = clamp((t - m.t0) / (m.t1 - m.t0));
+      $('#timing-fill').style.width = (prog * 100).toFixed(1) + '%';
+    } else if (m && t >= m.t1) {
+      $('#timing-fill').style.width = '100%';
+    }
+  }
+
+  // --- draw ---
+  const ov = $('#overlay');
+  const ctx2 = ov.getContext('2d');
+  drawSkeleton(ctx2, lm, ov.width, ov.height, quality);
+  const pulse = S.analysis ? Math.max(0, 1 - ((t % S.analysis.step) / S.analysis.step) * 3) : 0;
+  drawDancer($('#ref').getContext('2d'), $('#ref').width, $('#ref').height, currentSpec(), { pulse });
+  const next = S.moves[S.idx + 1];
+  const nc = $('#ref-next');
+  if (next) drawDancer(nc.getContext('2d'), nc.width, nc.height, MOVES[next.id].pose, { alpha: 0.85, c1: '#8b5cff', c2: '#8b5cff' });
+  else nc.getContext('2d').clearRect(0, 0, nc.width, nc.height);
+
+  // --- hud ---
+  $('#score').textContent = Math.round(S.score).toLocaleString('en-US');
+  const comboEl = $('#combo');
+  comboEl.textContent = S.combo >= 2 ? `🔥 רצף ${S.combo} · x${S.mult.toFixed(2)}` : '';
+  if (!S.playing && !S.paused) {
+    $('#timing-fill').style.width = '0%';
+  }
+  if (!S.poseReady && S.cameraActive) $('#hint').textContent = 'טוען את מנוע הזיהוי…';
+  else if (S.poseError) $('#hint').textContent = 'שגיאה בטעינת מנוע הזיהוי: ' + S.poseError;
+  else if (!S.testMode && S.cameraActive && quality < 0.3 && !S.calibrating) $('#hint').textContent = 'לא רואה אותך — קרב/התרחק כדי שכל הגוף ייכנס לפריים';
+}
+
+/* =====================================================================
+   10. SYNTHETIC DANCER (test mode, no camera needed)
+   ===================================================================== */
+function landmarksFromSpec(spec, acc, t) {
+  const jitter = 0.012;
+  const aspect = 4 / 3;
+  const s = 0.085;
+  const lm = new Array(33).fill(0).map(() => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.95 }));
+  const blend = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  const set = (i, name) => {
+    let p = spec[name] || BASE_POSE[name];
+    const bp = BASE_POSE[name];
+    p = blend(p, bp, (1 - acc) * 0.9);
+    const sway = Math.sin(t * 1.7) * 0.02;
+    const xa = 0.5 * aspect + p[0] * s + sway;
+    const ya = 0.68 - p[1] * s;
+    lm[i] = { x: xa / aspect + (Math.random() - 0.5) * jitter, y: ya + (Math.random() - 0.5) * jitter, z: 0, visibility: 0.95 };
+  };
+  set(0, 'head'); set(11, 'lsh'); set(12, 'rsh'); set(13, 'lelb'); set(14, 'relb');
+  set(15, 'lwr'); set(16, 'rwr'); set(23, 'lhip'); set(24, 'rhip');
+  set(25, 'lknee'); set(26, 'rknee'); set(27, 'lank'); set(28, 'rank');
+  // ears/eyes/mouth for a complete landmark set
+  lm[7] = { x: lm[0].x - 0.02, y: lm[0].y, z: 0, visibility: 0.9 };
+  lm[8] = { x: lm[0].x + 0.02, y: lm[0].y, z: 0, visibility: 0.9 };
+  lm[2] = { x: lm[0].x - 0.008, y: lm[0].y - 0.01, z: 0, visibility: 0.9 };
+  lm[5] = { x: lm[0].x + 0.008, y: lm[0].y - 0.01, z: 0, visibility: 0.9 };
+  return lm;
+}
+
+function syntheticLandmarks(t) {
+  return landmarksFromSpec(currentSpec(), S.testAcc, t);
+}
+
+/* =====================================================================
+   11. SUMMARY
+   ===================================================================== */
+function endGame() {
+  if (S.playing) { S.songTime = rawTime(); S.playing = false; if (S.source) { try { S.source.stop(); } catch (e) {} S.source = null; } }
+  $('#ov-end').classList.remove('on');
+  $('#ov-pause').classList.remove('on');
+  const acc = S.totalT > 0.5 ? S.totalSim / S.totalT : 0;
+  const stars = acc >= 0.68 ? 3 : acc >= 0.45 ? 2 : acc >= 0.25 ? 1 : 0;
+  $('#sum-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('#sum-score').textContent = Math.round(S.score).toLocaleString('en-US');
+  $('#st-perfect').textContent = S.counts.perfect;
+  $('#st-good').textContent = S.counts.good;
+  $('#st-miss').textContent = S.counts.miss;
+  $('#st-combo').textContent = S.bestCombo;
+  $('#st-acc').textContent = Math.round(acc * 100) + '%';
+  $('#st-time').textContent = fmtTime(S.danceSeconds);
+  const title = stars === 3 ? 'אתה כוכב דאנס! 🌟' : stars === 2 ? 'ריקוד טוב מאוד!' : stars === 1 ? 'יש לך את זה — עוד סיבוב!' : 'התחלה טובה!';
+  $('#sum-title').textContent = title;
+  showScreen('summary');
+}
+
+/* =====================================================================
+   12. WIRING
+   ===================================================================== */
+const DEMOS = [
+  { style: 'neon', label: 'ניאון', sub: 'דאנס · 124 BPM' },
+  { style: 'pop', label: 'פופ', sub: 'קופצני · 112 BPM' },
+  { style: 'boom', label: 'בום-באפ', sub: 'היפ הופ · 96 BPM' }
+];
+
+function initUI() {
+  $('#demo-row').innerHTML = DEMOS.map((d) =>
+    `<button class="demo-btn" data-style="${d.style}">${d.label}<span>${d.sub}</span></button>`).join('');
+  $('#demo-row').addEventListener('click', (e) => {
+    const b = e.target.closest('.demo-btn');
+    if (b) loadDemo(b.dataset.style);
+  });
+  $('#file-input').addEventListener('change', (e) => loadFile(e.target.files && e.target.files[0]));
+  $('#an-cancel').addEventListener('click', () => { showScreen('home'); $('#home-status').textContent = ''; });
+  $('#btn-end').addEventListener('click', endGame);
+  $('#btn-end2').addEventListener('click', endGame);
+  $('#btn-pause').addEventListener('click', pauseGame);
+  $('#btn-resume').addEventListener('click', resumeGame);
+  $('#btn-endless').addEventListener('click', () => {
+    S.endless = true;
+    $('#ov-end').classList.remove('on');
+    onSongEnd();
+  });
+  $('#btn-summary').addEventListener('click', endGame);
+  $('#btn-again').addEventListener('click', () => { S.endless = false; analyzeAndStart(S.buffer, S.songName); });
+  $('#btn-home').addEventListener('click', () => { S.endless = false; showScreen('home'); });
+  $('#btn-camera-retry').addEventListener('click', async () => {
+    $('#ov-camera').classList.remove('on');
+    try { await startCamera(); S.cameraActive = true; initPose().catch(() => {}); }
+    catch (e) { $('#ov-camera').classList.add('on'); }
+  });
+  $('#btn-camera-skip').addEventListener('click', () => {
+    $('#ov-camera').classList.remove('on');
+    S.testMode = true;
+    toast('מצב בדיקה: הדמות במסך רוקדת במקומך', 3500);
+  });
+  window.addEventListener('resize', () => { sizeOverlay(); resizeRefCanvases(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { sizeOverlay(); resizeRefCanvases(); }, 300));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'dance' && S.playing) pauseGame(); });
+}
+
+requestAnimationFrame((ts) => { lastFrameTs = ts; frame(ts); });
+initUI();
+
+/* ---------------- automated self-check (?selftest=1) ---------------- */
+async function runSelfTest() {
+  const out = [];
+  const push = (name, ok, info) => out.push({ name, ok, info: String(info || '') });
+  try {
+    const ctx = ensureAudioCtx();
+    const tr = synthTrack('neon', 44100);
+    const buf = trackToBuffer(tr, ctx);
+    const t0 = performance.now();
+    const an = analyzeBuffer(buf, null);
+    const moves = buildMoves(an, 1, 0);
+    push('audio-analysis', Math.abs(an.bpm - tr.cfg.bpm) < 4 && moves.length > 20,
+      `bpm=${an.bpm} (expected ${tr.cfg.bpm}) beats=${an.beats.length} moves=${moves.length} ms=${Math.round(performance.now() - t0)}`);
+  } catch (e) { push('audio-analysis', false, e.message); }
+  try {
+    await initPose();
+    push('pose-model', !!S.landmarker, 'landmarker created (GPU/CPU)');
+    try {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 240;
+      const cx = c.getContext('2d'); cx.fillStyle = '#777'; cx.fillRect(0, 0, 320, 240);
+      const res = S.landmarker.detectForVideo(c, 1);
+      push('pose-inference', true, 'detectForVideo ran, poses=' + ((res.landmarks || []).length));
+    } catch (e) { push('pose-inference', false, e.message); }
+  } catch (e) { push('pose-model', false, e.message); }
+  try {
+    let worst = 1, best = 0;
+    for (const id of MOVE_IDS) {
+      const hit = MOVES[id].score(featuresFromLandmarks(landmarksFromSpec(MOVES[id].pose, 1, 0), { hipY: 1.5 }, 4 / 3));
+      const idle = MOVES[id].score(featuresFromLandmarks(landmarksFromSpec(BASE_POSE, 1, 0), { hipY: 1.5 }, 4 / 3));
+      worst = Math.min(worst, hit); best = Math.max(best, idle);
+    }
+    push('scoring', worst > 0.7 && best < 0.25, `min match=${worst.toFixed(2)} max idle=${best.toFixed(2)}`);
+  } catch (e) { push('scoring', false, e.message); }
+  const ok = out.every((o) => o.ok);
+  window.__selftest = { ok, out };
+  document.title = (ok ? 'SELFTEST OK ' : 'SELFTEST FAIL ') + out.map((o) => o.name + ':' + (o.ok ? 'ok' : 'FAIL')).join(' ');
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#000c;color:#fff;font:12px monospace;padding:8px;z-index:999;white-space:pre-wrap;direction:ltr;text-align:left';
+  box.textContent = out.map((o) => (o.ok ? 'PASS ' : 'FAIL ') + o.name + ' — ' + o.info).join('\n');
+  document.body.appendChild(box);
+  return window.__selftest;
+}
+if (params.get('selftest') !== null) setTimeout(runSelfTest, 400);
+const auto = params.get('auto');
+if (auto) setTimeout(() => { if (auto === 'file') return; loadDemo(DEMOS.some((d) => d.style === auto) ? auto : 'neon'); }, 500);
+
+/* expose a few internals for automated checks */
+window.__dance = { S, MOVES, analyzeBuffer, buildMoves, synthTrack, trackToBuffer, featuresFromLandmarks, syntheticLandmarks, landmarksFromSpec, startDance, loadDemo, loadFile, runSelfTest };
+</script>
+</body>
+</html>
