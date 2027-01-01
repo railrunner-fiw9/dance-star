@@ -94,7 +94,7 @@
     background:rgba(255,255,255,.14);overflow:hidden;}
   .timing-fill{height:100%;width:0%;border-radius:99px;
     background:linear-gradient(90deg,var(--cyan),var(--lime));box-shadow:0 0 16px rgba(37,229,255,.7);}
-  .feedback{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(1.6rem,7vw,3rem);
+  .feedback{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(1.6rem,7vw,3rem);
     font-weight:900;opacity:0;transition:opacity .12s;text-shadow:0 6px 30px rgba(0,0,0,.6);}
   .feedback.show{opacity:1;}
   .feedback.perfect{color:var(--lime);}
@@ -792,6 +792,15 @@ function drawSkeleton(ctx, lm, W, H, quality) {
     if ((pa.visibility ?? 1) < 0.25 || (pb.visibility ?? 1) < 0.25) continue;
     ctx.moveTo(X(pa), Y(pa)); ctx.lineTo(X(pb), Y(pb));
   }
+  ctx.stroke();
+  const shW = Math.hypot((lm[11].x - lm[12].x) * W, (lm[11].y - lm[12].y) * H);
+  const earL = lm[7], earR = lm[8];
+  const hx = (earL && earR && (earL.visibility ?? 1) > 0.25 && (earR.visibility ?? 1) > 0.25)
+    ? X(mid(earL, earR)) : X(lm[0]);
+  const hy = (earL && earR && (earL.visibility ?? 1) > 0.25 && (earR.visibility ?? 1) > 0.25)
+    ? Y(mid(earL, earR)) : Y(lm[0]);
+  ctx.beginPath();
+  ctx.arc(hx, hy, Math.max(9, shW * 0.34), 0, Math.PI * 2);
   ctx.stroke();
   ctx.fillStyle = hue;
   for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
