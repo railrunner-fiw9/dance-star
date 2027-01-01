@@ -1099,6 +1099,7 @@ async function countdown(n) {
 
 async function startDance() {
   resetStats();
+  S.roundStarted = false;
   showScreen('dance');
   $('#ov-end').classList.remove('on');
   $('#ov-pause').classList.remove('on');
@@ -1122,6 +1123,13 @@ async function startDance() {
     }
     initPose().then(() => {}).catch((e) => { S.poseError = e.message; console.error('pose init', e); });
   }
+  if (!S.cameraActive && !S.testMode) return;   // wait for the player's choice in the camera dialog
+  await beginRound();
+}
+
+async function beginRound() {
+  if (S.roundStarted) return;
+  S.roundStarted = true;
   S.danceStart = absTime();
   await countdown(3);
   playFrom(0);
@@ -1348,13 +1356,18 @@ function initUI() {
   $('#btn-home').addEventListener('click', () => { S.endless = false; showScreen('home'); });
   $('#btn-camera-retry').addEventListener('click', async () => {
     $('#ov-camera').classList.remove('on');
-    try { await startCamera(); S.cameraActive = true; initPose().catch(() => {}); }
-    catch (e) { $('#ov-camera').classList.add('on'); }
+    try {
+      await startCamera();
+      S.cameraActive = true;
+      initPose().catch(() => {});
+      await beginRound();
+    } catch (e) { $('#ov-camera').classList.add('on'); }
   });
-  $('#btn-camera-skip').addEventListener('click', () => {
+  $('#btn-camera-skip').addEventListener('click', async () => {
     $('#ov-camera').classList.remove('on');
     S.testMode = true;
     toast('מצב בדיקה: הדמות במסך רוקדת במקומך', 3500);
+    await beginRound();
   });
   document.addEventListener('pointerdown', () => {
     if (S.audio && S.audio.state === 'suspended') S.audio.resume().catch(() => {});
