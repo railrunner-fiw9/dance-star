@@ -1356,6 +1356,9 @@ function initUI() {
     S.testMode = true;
     toast('מצב בדיקה: הדמות במסך רוקדת במקומך', 3500);
   });
+  document.addEventListener('pointerdown', () => {
+    if (S.audio && S.audio.state === 'suspended') S.audio.resume().catch(() => {});
+  }, { passive: true });
   window.addEventListener('resize', () => { sizeOverlay(); resizeRefCanvases(); });
   window.addEventListener('orientationchange', () => setTimeout(() => { sizeOverlay(); resizeRefCanvases(); }, 300));
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.screen === 'dance' && S.playing) pauseGame(); });
